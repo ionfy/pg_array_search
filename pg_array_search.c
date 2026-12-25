@@ -537,11 +537,13 @@ array_contains(PG_FUNCTION_ARGS)
             if (isnull)
             {
                 array_free_iterator(iterator);
+                PG_FREE_IF_COPY(array, 0);
                 PG_RETURN_BOOL(true);
             }
         }
 
         array_free_iterator(iterator);
+        PG_FREE_IF_COPY(array, 0);
         PG_RETURN_BOOL(false);
     }
 
@@ -558,11 +560,13 @@ array_contains(PG_FUNCTION_ARGS)
         if (!compare(elem_type, element, searched_elem, collation))
         {
             array_free_iterator(iterator);
+            PG_FREE_IF_COPY(array, 0);
             PG_RETURN_BOOL(true);
         }
     }
 
     array_free_iterator(iterator);
+    PG_FREE_IF_COPY(array, 0);
     PG_RETURN_BOOL(false);
 }
 
@@ -637,11 +641,15 @@ array_contains_all(PG_FUNCTION_ARGS)
         if (!found)
         {
             array_free_iterator(searched_iterator);
+            PG_FREE_IF_COPY(array, 0);
+            PG_FREE_IF_COPY(searched_array, 1);
             PG_RETURN_BOOL(false);
         }
     }
 
     array_free_iterator(searched_iterator);
+    PG_FREE_IF_COPY(array, 0);
+    PG_FREE_IF_COPY(searched_array, 1);
     PG_RETURN_BOOL(true);
 }
 
@@ -684,6 +692,7 @@ array_find_all(PG_FUNCTION_ARGS)
 
     if (size <= 0)
     {
+        PG_FREE_IF_COPY(array, 0);
         PG_RETURN_ARRAYTYPE_P(construct_empty_array(INT4OID));
     }
 
@@ -741,6 +750,7 @@ array_find_all(PG_FUNCTION_ARGS)
             );
 
     pfree(positions);
+    PG_FREE_IF_COPY(array, 0);
     PG_RETURN_ARRAYTYPE_P(positions_array);
 }
 
@@ -790,6 +800,8 @@ array_filter(PG_FUNCTION_ARGS)
 
     if (size <= 0)
     {
+        PG_FREE_IF_COPY(array, 0);
+        PG_FREE_IF_COPY(pred_text, 1);
         PG_RETURN_ARRAYTYPE_P(construct_empty_array(elem_type));
     }
 
@@ -831,6 +843,8 @@ array_filter(PG_FUNCTION_ARGS)
             );
 
     pfree(result);
+    PG_FREE_IF_COPY(array, 0);
+    PG_FREE_IF_COPY(pred_text, 1);
     PG_RETURN_ARRAYTYPE_P(result_array);
 }
 
@@ -880,6 +894,8 @@ array_reject(PG_FUNCTION_ARGS)
 
     if (size <= 0)
     {
+        PG_FREE_IF_COPY(array, 0);
+        PG_FREE_IF_COPY(pred_text, 1);
         PG_RETURN_ARRAYTYPE_P(construct_empty_array(elem_type));
     }
 
@@ -921,6 +937,8 @@ array_reject(PG_FUNCTION_ARGS)
             );
 
     pfree(result);
+    PG_FREE_IF_COPY(array, 0);
+    PG_FREE_IF_COPY(pred_text, 1);
     PG_RETURN_ARRAYTYPE_P(result_array);
 }
 
@@ -977,6 +995,8 @@ array_partition(PG_FUNCTION_ARGS)
 
     if (size <= 0)
     {
+        PG_FREE_IF_COPY(array, 0);
+        PG_FREE_IF_COPY(pred_text, 1);
         PG_RETURN_ARRAYTYPE_P(construct_empty_array(elem_type));
     }
 
@@ -1044,6 +1064,8 @@ array_partition(PG_FUNCTION_ARGS)
     pfree(result);
     pfree(result_nulls);
 
+    PG_FREE_IF_COPY(array, 0);
+    PG_FREE_IF_COPY(pred_text, 1);
     PG_RETURN_ARRAYTYPE_P(result_array);
 }
 
@@ -1086,6 +1108,7 @@ array_index_of(PG_FUNCTION_ARGS)
             if (isnull)
             {
                 array_free_iterator(iterator);
+                PG_FREE_IF_COPY(array, 0);
                 PG_RETURN_INT32(pos);
             }
 
@@ -1093,6 +1116,7 @@ array_index_of(PG_FUNCTION_ARGS)
         }
 
         array_free_iterator(iterator);
+        PG_FREE_IF_COPY(array, 0);
         PG_RETURN_INT32(-1);
     }
 
@@ -1104,6 +1128,7 @@ array_index_of(PG_FUNCTION_ARGS)
         if (!isnull && !compare(elem_type, element, searched_elem, collation))
         {
             array_free_iterator(iterator);
+            PG_FREE_IF_COPY(array, 0);
             PG_RETURN_INT32(pos);
         }
 
@@ -1111,6 +1136,7 @@ array_index_of(PG_FUNCTION_ARGS)
     }
 
     array_free_iterator(iterator);
+    PG_FREE_IF_COPY(array, 0);
     PG_RETURN_INT32(-1);
 }
 
@@ -1162,6 +1188,7 @@ array_last_index_of(PG_FUNCTION_ARGS)
         }
 
         array_free_iterator(iterator);
+        PG_FREE_IF_COPY(array, 0);
         PG_RETURN_INT32(position);
     }
 
@@ -1179,5 +1206,6 @@ array_last_index_of(PG_FUNCTION_ARGS)
     }
 
     array_free_iterator(iterator);
+    PG_FREE_IF_COPY(array, 0);
     PG_RETURN_INT32(position);
 }
